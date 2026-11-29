@@ -12,6 +12,36 @@ find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 
+add_library(scara_hardware SHARED
+  src/scara_system.cpp
+)
+
+target_include_directories(scara_hardware PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include/scara_hardware>
+)
+
+target_link_libraries(scara_hardware PUBLIC
+  hardware_interface::hardware_interface
+  pluginlib::pluginlib
+  rclcpp::rclcpp
+  rclcpp_lifecycle::rclcpp_lifecycle
+)
+
+pluginlib_export_plugin_description_file(hardware_interface scara_hardware_plugin.xml)
+
+install(
+  DIRECTORY include/
+  DESTINATION include/scara_hardware
+)
+
+install(TARGETS scara_hardware
+  EXPORT export_scara_hardware
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION bin
+)
+
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   # the following line skips the linter which checks for copyrights
@@ -24,4 +54,6 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 
+ament_export_targets(export_scara_hardware HAS_LIBRARY_TARGET)
+ament_export_dependencies(hardware_interface pluginlib rclcpp rclcpp_lifecycle)
 ament_package()

@@ -16,10 +16,10 @@ namespace scara_hardware
     {
     public:
 
-        RCLCPP_SHARED_PTR_DEFINITNIONS(ScaraSystem)
+        RCLCPP_SHARED_PTR_DEFINITIONS(ScaraSystem)
 
         hardware_interface::CallbackReturn on_init( // hardware_interface::CallbackReturn is a type alias for rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn
-            const hardware_interface::HardwareComponentsInterfaceParams & params) override;
+            const hardware_interface::HardwareComponentInterfaceParams & params) override;
 
         hardware_interface::CallbackReturn on_configure(
             const rclcpp_lifecycle::State & previous_state) override;

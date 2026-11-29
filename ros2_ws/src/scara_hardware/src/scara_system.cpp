@@ -8,7 +8,7 @@
 namespace scara_hardware {
 
     hardware_interface::CallbackReturn ScaraSystem::on_init(
-        const hardware_interface::HardwareComponentsInterfaceParams & params){
+        const hardware_interface::HardwareComponentInterfaceParams & params){
             if(
                 hardware_interface::SystemInterface::on_init(params) !=
                 hardware_interface::CallbackReturn::SUCCESS)
@@ -39,7 +39,7 @@ namespace scara_hardware {
                 }
             }
 
-            RCLCPP_INFO(get_logger(), "on_init OK, joints: %zu", info_.joints_size());
+            RCLCPP_INFO(get_logger(), "on_init OK, joints: %zu", info_.joints.size());
             return hardware_interface::CallbackReturn::SUCCESS;
         }
 
@@ -67,19 +67,19 @@ namespace scara_hardware {
             return hardware_interface::CallbackReturn::SUCCESS;
         }
 
-    hardware_interface::CallbackReturn on_deactivate(
+    hardware_interface::CallbackReturn ScaraSystem::on_deactivate(
         const rclcpp_lifecycle::State & /*previous_state*/){
             
             RCLCPP_INFO(get_logger(), "on_deactivate OK");
             return hardware_interface::CallbackReturn::SUCCESS;
         }
     
-    hardware_interface::return_type read(
+    hardware_interface::return_type ScaraSystem::read(
         const rclcpp::Time & /*time*/, const rclcpp::Duration & /*period*/){
             std::stringstream ss;
             ss << "read():";
 
-            for(const auto & [name, descr] : joint_state_intefaces_)
+            for(const auto & [name, descr] : joint_state_interfaces_)
             {
                 set_state(name, get_command(name));
                 ss << "\n\t" << name << "=" << get_state(name);
@@ -88,7 +88,7 @@ namespace scara_hardware {
             return hardware_interface::return_type::OK;
         }
 
-    hardware_interface::return_type write(
+    hardware_interface::return_type ScaraSystem::write(
         const rclcpp::Time & /*time*/, const rclcpp::Duration & /*period*/){
             std::stringstream ss;
             ss << "write():";
