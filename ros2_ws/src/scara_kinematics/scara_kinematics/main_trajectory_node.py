@@ -24,6 +24,8 @@ logger = logging.getLogger(__name__)
 L1 = 0.15
 L2 = 0.15
 
+
+
 # angles = ik(goal[0], goal[1], L1, L2)
 
 class TrajectoryActionClient(Node):
@@ -31,6 +33,8 @@ class TrajectoryActionClient(Node):
     def __init__(self):
         super().__init__("trajectory_action_client")
         self._action_client = ActionClient(self, FollowJointTrajectory, "joint_trajectory_controller/follow_joint_trajectory")
+        self.q1_p = 0.0
+        self.q2_p = 0.0
 
     def send_goal(self, x, y):
         
@@ -40,9 +44,9 @@ class TrajectoryActionClient(Node):
 
         point = JointTrajectoryPoint()
 
-        point.positions = ik(x, y, L1, L2)
+        point.positions, point.velocities, point.accelerations, point.time_from_start = ik(x, y, L1, L2, self.q1_p, self.q2_p)
 
-        point.time_from_start = Duration(sec=3, nanosec=0)
+        self.q1_p, self.q2_p = point.positions
 
         goal_msg.trajectory.points.append(point)
 

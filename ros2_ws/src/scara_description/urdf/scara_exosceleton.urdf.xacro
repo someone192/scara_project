@@ -105,6 +105,6 @@
     </joint>
 
     <xacro:include filename="$(find scara_description)/ros2_control/scara.ros2_control.xacro"/>
-    <xacro:scara_ros2_control name='scara_system' use_mock_hardware='true'/>
+    <xacro:scara_ros2_control name='scara_system' use_mock_hardware='false'/>
 
 </robot>
