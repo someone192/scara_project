@@ -101,7 +101,7 @@ inline int32_t read_i32_le(const uint8_t * p)
 uint16_t crc16_modbus(const uint8_t * data, size_t len);
 
 size_t encode_frame(
-    FrameType type, uint32_t seq, const uint8_t * payload, size_t len, uint8_t out, size_t out_capacity);
+    FrameType type, uint32_t seq, const uint8_t * payload, size_t len, uint8_t * out, size_t out_capacity);
 
 inline bool seq_is_newer(uint32_t a, uint32_t b)
 {
@@ -220,7 +220,7 @@ struct CmdCyclic
 
 struct StateCyclic
 {
-    uint32_t ask_seq{0};
+    uint32_t ack_seq{0};
     uint8_t state{0};
     uint8_t error{0};
     std::array<uint8_t, kNumAxes> axis_flags{0};
