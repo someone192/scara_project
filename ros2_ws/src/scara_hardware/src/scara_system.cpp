@@ -93,7 +93,7 @@ namespace scara_hardware {
             std::stringstream ss;
             ss << "write():";
 
-            for(const auto & [name, descr] : joint_state_interfaces_)
+            for(const auto & [name, descr] : joint_command_interfaces_)
             {
                 ss << "\n\t" << name << "<-" << get_command(name);
             }
