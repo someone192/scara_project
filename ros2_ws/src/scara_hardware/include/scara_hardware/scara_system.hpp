@@ -12,31 +12,31 @@
 
 namespace scara_hardware
 {
-    class ScaraSystem: public hardware_interface::SystemInterface
-    {
-    public:
+class ScaraSystem : public hardware_interface::SystemInterface
+{
+public:
+  RCLCPP_SHARED_PTR_DEFINITIONS(ScaraSystem)
 
-        RCLCPP_SHARED_PTR_DEFINITIONS(ScaraSystem)
+  hardware_interface::CallbackReturn on_init(
+                                                    // hardware_interface::CallbackReturn is a type alias for rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn
+    const hardware_interface::HardwareComponentInterfaceParams & params) override;
 
-        hardware_interface::CallbackReturn on_init( // hardware_interface::CallbackReturn is a type alias for rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn
-            const hardware_interface::HardwareComponentInterfaceParams & params) override;
+  hardware_interface::CallbackReturn on_configure(
+    const rclcpp_lifecycle::State & previous_state) override;
 
-        hardware_interface::CallbackReturn on_configure(
-            const rclcpp_lifecycle::State & previous_state) override;
+  hardware_interface::CallbackReturn on_activate(
+    const rclcpp_lifecycle::State & previous_state) override;
 
-        hardware_interface::CallbackReturn on_activate(
-            const rclcpp_lifecycle::State & previous_state) override;
+  hardware_interface::CallbackReturn on_deactivate(
+    const rclcpp_lifecycle::State & previous_state) override;
 
-        hardware_interface::CallbackReturn on_deactivate(
-            const rclcpp_lifecycle::State & previous_state) override;
+  hardware_interface::return_type read(
+    const rclcpp::Time & time, const rclcpp::Duration & period) override;
 
-        hardware_interface::return_type read(
-            const rclcpp::Time & time, const rclcpp::Duration & period) override;
+  hardware_interface::return_type write(
+    const rclcpp::Time & time, const rclcpp::Duration & period) override;
 
-        hardware_interface::return_type write(
-            const rclcpp::Time & time, const rclcpp::Duration & period) override;
-
-    };
+};
 }
 
 #endif
