@@ -5,7 +5,7 @@ namespace scara_hardware
 namespace protocol
 {
 
-uint16_t crc16_modbus(const uint16_t * data, size_t len)
+uint16_t crc16_modbus(const uint8_t * data, size_t len)
 {
     uint16_t crc = 0xFFFF;
     for (size_t i = 0; i < len; i++){
@@ -75,7 +75,7 @@ size_t pack(const StateCyclic & m, uint8_t * out)
     out[5] = m.error;
     for (size_t i = 0; i < kNumAxes; i++){
         out[6 + i] = m.axis_flags[i];
-        write_u32_le(out + 10 + 4 * i, m.actual[i]);
+        write_i32_le(out + 10 + 4 * i, m.actual[i]);
     }
     for (size_t i = 0; i < kNumRange; i++){
         write_u16_le(out + 26 + 2 * i, m.range[i]);
@@ -97,7 +97,7 @@ bool unpack(const uint8_t * data, size_t len, StateCyclic & m)
         m.actual[i] = read_i32_le(data + 10 + 4 * i);
     }
     for (size_t i = 0; i < kNumRange; i++){
-        m.range[i] = read_u16_le(data + 26 + 4 * i);
+        m.range[i] = read_u16_le(data + 26 + 2 * i);
     }
     m.queue_fill = data[26 + 2 * kNumRange];
     return true;

@@ -18,7 +18,7 @@ constexpr size_t kHeaderSize = 7; // start(1) type(1) seq(4) len(1)
 constexpr size_t kCrcSize = 2;
 constexpr size_t kMaxPayload = 64;
 constexpr size_t kMaxFrameSize = kHeaderSize + kCrcSize + kMaxPayload;
-constexpr uint32_t kInterByteTimeoutMs = 50;
+constexpr uint32_t kInterByteTimeoutMs = 15;
 
 constexpr size_t kNumAxes = 4;
 constexpr size_t kNumRange = 4;
@@ -30,7 +30,7 @@ constexpr size_t kStateCyclicSize = 4 + 1 + 1 + kNumAxes + 4 * kNumAxes + 2 * kN
 enum class FrameType : uint8_t
 {
     CmdCyclic = 0,
-    StaticCyclic = 1,
+    StateCyclic = 1,
     HomingCommand = 2,
     ParamSet = 3,
     ErrorReset = 4,
@@ -40,7 +40,7 @@ enum class FrameType : uint8_t
     Nack = 8,
 };
 
-constexpr uint8_t kControlEnable = 0 << 1;
+constexpr uint8_t kControlEnable = 1 << 0;
 constexpr uint8_t kControlSafeStop = 1 << 1;
 constexpr uint8_t kControlEmergencyStop = 1 << 2;
 
@@ -70,7 +70,7 @@ inline void write_u16_le(uint8_t * p, uint16_t v)
     p[1] = static_cast<uint8_t>((v >> 8) & 0xFF);
 }
 
-inline void write_u32_le(uint8_t * p, uint16_t v)
+inline void write_u32_le(uint8_t * p, uint32_t v)
 {
     p[0] = static_cast<uint8_t>(v & 0xFF);
     p[1] = static_cast<uint8_t>((v >> 8) & 0xFF);
@@ -78,7 +78,7 @@ inline void write_u32_le(uint8_t * p, uint16_t v)
     p[3] = static_cast<uint8_t>((v >> 24) & 0xFF);
 }
 
-inline void write_i32_le(uint8_t * p, uint16_t v)
+inline void write_i32_le(uint8_t * p, uint32_t v)
 {
     write_u32_le(p, static_cast<uint32_t>(v));
 }
@@ -170,7 +170,7 @@ private:
                 return;
             }
 
-            const size_t len = buf[6];
+            const size_t len = buf_[6];
             if (len > kMaxPayload){
                 drop(1);
                 ++stats_.bad_len;
@@ -187,13 +187,13 @@ private:
 
             if (calc != got){
                 drop(1);
-                ++stats._crc_errors;
+                ++stats_.crc_errors;
                 continue;
             }
 
             Frame f;
             f.type = static_cast<FrameType>(buf_[1]);
-            f.seq = read_i32_le(buf_.data() + 2);
+            f.seq = read_u32_le(buf_.data() + 2);
             f.len = static_cast<uint8_t>(len);
             std::memcpy(f.payload.data(), buf_.data() + kHeaderSize, len);
             drop(total);
@@ -224,7 +224,7 @@ struct StateCyclic
     uint8_t state{0};
     uint8_t error{0};
     std::array<uint8_t, kNumAxes> axis_flags{0};
-    std::array<uint8_t, kNumAxes> actual{0};
+    std::array<int32_t, kNumAxes> actual{0};
     std::array<uint16_t, kNumRange> range{};
     uint8_t queue_fill{0};
 };
