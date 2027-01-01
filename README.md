@@ -1,6 +1,8 @@
-# SCARA arm
+# Robotic arm for moving checkers
 
-**Design in progress.** I am working on a SCARA manipulator and learning to describe its joints and geometry in ROS 2. The current CAD exports document the mechanism before hardware testing.
+**First concept · unbuilt SCARA model.** My teacher, Ildar Latypov, suggested a SCARA arm. I designed the parts in CAD and described the joints in ROS 2. The files below document that first design.
+
+A separate vertical slide added more complexity than I wanted. I’m exploring a lightweight articulated arm inspired by the SO-101. The camera mount and gripper are still planned. I have not built or tested the new design.
 
 ## Inspect the geometry
 
@@ -13,4 +15,4 @@ Keep each URDF with its adjacent meshes folder. The six-link export has roots Co
 
 ## Next measurement
 
-I want to bring a pen back to one target repeatedly and measure the spread of the marks. This would give me a repeatability baseline before comparing actuators. No physical repeatability result is available yet.
+I need to check the board dimensions and the base position before I can verify that the gripper reaches every square. I will also need to measure the checker diameter and the clearance between pieces.
